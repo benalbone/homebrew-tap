@@ -1,8 +1,8 @@
 class Sop < Formula
   desc "Extract and format standard output from text and Excel files"
   homepage "https://github.com/benalbone/standard-output-parser"
-  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.2.0.tar.gz"
-  sha256 "af3771238492342b693e0ccbf32ac7a62339869cf71d2eebe8f3d69f4eab6b88"
+  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "e2b37477bdc77de05a029846a92536294c37738e5a58c223357dce80096be138"
   license "MIT"
 
   depends_on "go" => :build
@@ -20,5 +20,14 @@ class Sop < Formula
       shell_output("#{bin}/sop --no-copy #{testpath}/input.txt 2>/dev/null")
     assert_equal "'00000000','1234567890123'\n",
       pipe_output("#{bin}/sop --no-copy - 2>/dev/null", "00000000|1234567890123", 0)
+
+    quiet_stderr = testpath/"quiet.stderr"
+    assert_equal "'00000000','1234567890123','123456'\n",
+      pipe_output("#{bin}/sop --no-copy - 2>#{quiet_stderr}", "00000000|1234567890123|123456", 0)
+    assert_empty quiet_stderr.read
+
+    warnings = shell_output("#{bin}/sop --warnings --no-copy #{testpath}/input.txt 2>&1 >/dev/null")
+    assert_match "Found 2 barcodes: 2 standard, 0 nonstandard.", warnings
+    assert_match "Clipboard copy disabled.", warnings
   end
 end
