@@ -1,8 +1,8 @@
 class Sop < Formula
   desc "Extract and format standard output from text and Excel files"
   homepage "https://github.com/benalbone/standard-output-parser"
-  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "79954176be29b630245ec2cf2c12ef08dd1bff4d16ceac1ecc1b69037dd44459"
+  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "7a37ee21b28a59c05d78bc1fd57bb3ae26b1ded67b699222526d5d46317742b9"
   license "MIT"
 
   depends_on "go" => :build
@@ -16,13 +16,14 @@ class Sop < Formula
   test do
     (testpath/"input.txt").write("00000000|123456789012|1234567890123|123456")
     assert_match version.to_s, shell_output("#{bin}/sop --version")
+    assert_empty shell_output("#{bin}/sop --no-copy #{testpath}/input.txt 2>/dev/null")
     assert_equal "'00000000','0123456789012','1234567890123'\n",
-      shell_output("#{bin}/sop --no-copy #{testpath}/input.txt 2>/dev/null")
+      shell_output("#{bin}/sop --show-output --no-copy #{testpath}/input.txt 2>/dev/null")
     assert_equal "'00000000','0123456789012','1234567890123'\n",
-      pipe_output("#{bin}/sop --no-copy - 2>/dev/null", "00000000|123456789012|1234567890123|123456", 0)
+      pipe_output("#{bin}/sop --show-output --no-copy - 2>/dev/null", "00000000|123456789012|1234567890123|123456", 0)
 
     quiet_stderr = testpath/"quiet.stderr"
-    assert_equal "'00000000','0123456789012','1234567890123'\n",
+    assert_empty \
       pipe_output("#{bin}/sop --no-copy - 2>#{quiet_stderr}", "00000000|123456789012|1234567890123|123456", 0)
     assert_empty quiet_stderr.read
 
