@@ -1,8 +1,8 @@
 class Sop < Formula
   desc "Extract and format standard output from text and Excel files"
   homepage "https://github.com/benalbone/standard-output-parser"
-  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "7a37ee21b28a59c05d78bc1fd57bb3ae26b1ded67b699222526d5d46317742b9"
+  url "https://github.com/benalbone/standard-output-parser/archive/refs/tags/v0.6.0.tar.gz"
+  sha256 "d21c4394caa7e43ea6bedf6d24a178c80c9637b1e6a8cc364412484922fba77e"
   license "MIT"
 
   depends_on "go" => :build
@@ -19,6 +19,8 @@ class Sop < Formula
     assert_empty shell_output("#{bin}/sop --no-copy #{testpath}/input.txt 2>/dev/null")
     assert_equal "'00000000','0123456789012','1234567890123'\n",
       shell_output("#{bin}/sop --show-output --no-copy #{testpath}/input.txt 2>/dev/null")
+    assert_equal "'00000000',\n'0123456789012',\n'1234567890123'\n",
+      shell_output("#{bin}/sop --column --show-output --no-copy #{testpath}/input.txt 2>/dev/null")
     assert_equal "'00000000','0123456789012','1234567890123'\n",
       pipe_output("#{bin}/sop --show-output --no-copy - 2>/dev/null", "00000000|123456789012|1234567890123|123456", 0)
 
